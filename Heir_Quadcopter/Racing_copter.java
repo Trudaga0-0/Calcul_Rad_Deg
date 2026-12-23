@@ -2,15 +2,15 @@ package Heir_Quadcopter;
 
 /// Гоночный дрон
 /// Дочерний класс является наследником класса Copter и берёт из него все поля и методы (extends)
-// в классе есть 3 унаследованных поля из поля Copter
-// в классе есть 5 унаследованных поля из поля Copter (get_battery, get_max_speed, set_battery, set_max_speed, toString)
+// поля родителя приватные, поэтому доступ к ним идёт через геттеры и сеттеры (model - public)
+// также наследуются методы take_off, land, fly, get_battery_consumption, charge_battery, toString
 public class Racing_copter extends Copter{
     /// Константа максимального ускорения
     private static final double MAX_ACCELERATION = 50.0;
 
     // turbo_mode - мод, для быстрых полётов
     // acceleration - ускорение, нужно для вычисления разгона дрона
-    public boolean turbo_mode;
+    private boolean turbo_mode;
     private double acceleration;
 
     Racing_copter(){
@@ -41,6 +41,17 @@ public class Racing_copter extends Copter{
         return acceleration;
     }
 
+    /// Геттер для турбо режима
+    public boolean get_turbo_mode(){
+        return turbo_mode;
+    }
+
+    /// Сеттер для турбо режима
+    // На вход принимаем turbo_mode (true - включить, false - выключить)
+    public void set_turbo_mode(boolean turbo_mode){
+        this.turbo_mode = turbo_mode;
+    }
+
     /// Сеттер для обработки на максимальное ускорение
     // На вход принимаем acceleration (ускорение)
     public void set_acceleration(double acceleration){
@@ -48,6 +59,33 @@ public class Racing_copter extends Copter{
             throw new IllegalArgumentException("Ускорение должно быть в диапазоне (0; " + MAX_ACCELERATION + "]");
         }
         this.acceleration =acceleration;
+    }
+
+    /// Включение турбо режима
+    public void enable_turbo(){
+        set_turbo_mode(true);
+        System.out.println("Турбо режим включён");
+    }
+
+    /// Полёт гоночного дрона
+    // На вход принимаем distance (расстояние в метрах)
+    // Выводим как прошёл полёт
+    @Override
+    public void fly(double distance){
+        super.fly(distance);
+        if(turbo_mode){
+            System.out.println("Полёт прошёл в турбо режиме");
+        }
+    }
+
+    /// Расход заряда гоночного дрона: в 1.5 раза больше базового, в турбо режиме - в 2 раза
+    @Override
+    public double get_battery_consumption() {
+        double multi = 1.5;
+        if (turbo_mode) {
+            multi = 2.0;
+        }
+        return super.get_battery_consumption() * multi;
     }
 
     /// toString для вывода результата

@@ -46,6 +46,24 @@ public class Main {
         ci1.stop_recording();
 
 
+        /// Применение методов
+        System.out.println("\nПолёты:");
+        r1.enable_turbo();
+        r1.take_off();
+        r1.fly(100);
+        r1.land();
+
+        ca1.load_cargo(2);
+        ca1.take_off();
+        ca1.fly(200);
+        ca1.drop_cargo();
+        ca1.land();
+
+        ci1.take_off();
+        ci1.take_photo();
+        ci1.fly(150);
+        ci1.land();
+
         /// Демонстрация динамического полиморфизма
         /// Динамический полиморфизм - этоо выбор реализации метода во время выполнения программы в зависимости от типа объекта.
         System.out.println("\nДинамический полиморфизм:");
@@ -61,11 +79,21 @@ public class Main {
         System.out.println(p2.toString());
         System.out.println(p3.toString());
 
+        /// Методы fly и get_battery_consumption выбираются по типу объекта
+        Copter[] copters = {p1, p2, p3};
+        for (Copter p : copters) {
+            p.take_off();
+            p.fly(100);
+            p.land();
+            System.out.println("Расход на метр: " + p.get_battery_consumption());
+        }
+
         /// Вызов доступных методов базового класса
         System.out.println("Батарея: " + p1.get_battery());
         System.out.println("Максимальная скорость: " + p1.get_max_speed());
 
        // System.out.println(p1.get_acceleration); // Выдаст ошибку, так как используются лишь методы классов, которые связаны с классом Copter
+
         /// Методы производных классов нельзя вызвать через ссылку базового класса Copter
 
         // В этих случаях возникает ошибка компиляции:

@@ -9,6 +9,8 @@ public class Test_copter {
         test_racing();
         test_cargo();
         test_cinema();
+        test_flight();
+        test_flight_children();
 
         // Вывод сообщения об успешном прохождении тестов
         System.out.println("Все тесты пройдены!");
@@ -66,7 +68,7 @@ public class Test_copter {
         // Проверка названия модели
         assert r.model.equals("Mobula 7");
         // Проверка включённого турборежима
-        assert r.turbo_mode;
+        assert r.get_turbo_mode();
         // Проверка начального ускорения
         assert r.get_acceleration() == 3.5;
 
@@ -167,5 +169,101 @@ public class Test_copter {
         c.stop_recording();
         // Проверка того, что запись выключена
         assert !c.get_recording();
+    }
+
+    /// Метод тестирования взлёта, полёта и посадки базового класса
+    static void test_flight() {
+        Copter c = new Copter();
+        // Проверка начального состояния: заряд полный, дрон на земле
+        assert c.get_charge() == 550;
+        assert !c.get_flying();
+
+        // Переменная для проверки возникновения исключения
+        boolean error = false;
+        try {
+            // Попытка полететь без взлёта
+            c.fly(100);
+        }catch (IllegalStateException e) {
+            error = true;
+        }
+        assert error : "Полёт без взлёта разрешён";
+
+        c.take_off();
+        assert c.get_flying();
+        c.fly(100);
+        // Проверка расхода заряда (100 м * 0.1)
+        assert Math.abs(c.get_charge() - 540) < 0.001;
+
+        error = false;
+        try {
+            // Отрицательное расстояние
+            c.fly(-5);
+        }catch (IllegalArgumentException e) {
+            error = true;
+        }
+        assert error : "Отрицательное расстояние разрешено";
+
+        error = false;
+        try {
+            // Расстояние больше, чем хватает заряда
+            c.fly(100000);
+        }catch (IllegalStateException e) {
+            error = true;
+        }
+        assert error : "Полёт без заряда разрешён";
+        // Проверка того, что заряд не изменился после ошибки
+        assert Math.abs(c.get_charge() - 540) < 0.001;
+
+        error = false;
+        try {
+            // Замена батареи в полёте
+            c.set_battery(1000);
+        }catch (IllegalStateException e) {
+            error = true;
+        }
+        assert error : "Батарея заменена в полёте";
+
+        error = false;
+        try {
+            // Зарядка в полёте
+            c.charge_battery();
+        }catch (IllegalStateException e) {
+            error = true;
+        }
+        assert error : "Зарядка в полёте разрешена";
+
+        c.land();
+        assert !c.get_flying();
+        c.charge_battery();
+        // Проверка полной зарядки
+        assert c.get_charge() == 550;
+    }
+
+    /// Метод тестирования расхода заряда и новых методов дочерних классов
+    static void test_flight_children() {
+        Racing_copter r = new Racing_copter();
+        assert Math.abs(r.get_battery_consumption() - 0.15) < 0.001;
+        r.enable_turbo();
+        // Проверка включения турбо режима и расхода в нём
+        assert r.get_turbo_mode();
+        assert Math.abs(r.get_battery_consumption() - 0.2) < 0.001;
+
+        Cargo_copter ca = new Cargo_copter();
+        assert Math.abs(ca.get_battery_consumption() - 0.1) < 0.001;
+        ca.load_cargo(2);
+        // Проверка расхода при полной загрузке
+        assert Math.abs(ca.get_battery_consumption() - 0.2) < 0.001;
+        ca.take_off();
+        ca.fly(100);
+        assert Math.abs(ca.get_charge() - 530) < 0.001;
+        ca.land();
+
+        Cinema_copter ci = new Cinema_copter();
+        ci.take_photo();
+        ci.start_recording();
+        // Проверка расхода во время записи
+        assert Math.abs(ci.get_battery_consumption() - 0.13) < 0.001;
+        ci.stop_recording();
+        assert Math.abs(ci.get_battery_consumption() - 0.1) < 0.001;
     }
 }

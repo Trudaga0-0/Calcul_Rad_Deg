@@ -2,8 +2,8 @@ package Heir_Quadcopter;
 
 /// Грузовой дрон
 /// Дочерний класс является наследником класса Copter и берёт из него все поля и методы (extends)
-// в классе есть 3 унаследованных поля из класса Copter
-// в классе есть 5 унаследованных методов из класса Copter (get_battery, get_max_speed, set_battery, set_max_speed, toString)
+// поля родителя приватные, поэтому доступ к ним идёт через геттеры и сеттеры (model - public)
+// также наследуются методы take_off, land, fly, get_battery_consumption, charge_battery, toString
 public class Cargo_copter extends Copter {
     /// Константа, лимит грузоподъёмности дрона (кг)
     private static final double MAX_PAYLOAD_LIMIT = 10.0;
@@ -21,7 +21,7 @@ public class Cargo_copter extends Copter {
     }
 
     /// Конструктор с параметрами
-    // На вход принимаем max_payload (максимальная грузоподъёмность)
+    // На вход принимаем max_payload (максимальная грузоподлъёмность)
     Cargo_copter(double max_payload) {
         // здесь будет происходить неявный автоматический вызов конструктора базового класса
         set_max_payload(max_payload);
@@ -74,6 +74,30 @@ public class Cargo_copter extends Copter {
     /// Сброс груза (дрон становится пустым)
     public void drop_cargo() {
         current_payload = 0;
+    }
+
+    /// Взлёт грузового дрона
+    @Override
+    public void take_off(){
+        System.out.println("Вес груза на борту: " + current_payload + " кг");
+        super.take_off();
+    }
+
+    /// Полёт грузового дрона
+    // На вход принимаем distance (расстояние в метрах)
+    // Выводим как прошёл полёт
+    @Override
+    public void fly(double distance){
+        super.fly(distance);
+        if(current_payload > 0){
+            System.out.println("Груз перевезён: " + current_payload + " кг");
+        }
+    }
+
+    /// Расход заряда: чем тяжелее груз, тем больше расход (при полной загрузке - в 2 раза)
+    @Override
+    public double get_battery_consumption(){
+        return super.get_battery_consumption() * (1 + current_payload / max_payload);
     }
 
     /// toString для вывода результата

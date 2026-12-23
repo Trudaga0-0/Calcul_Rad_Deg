@@ -2,8 +2,8 @@ package Heir_Quadcopter;
 
 /// Дрон для съёмки
 /// Дочерний класс является наследником класса Copter и берёт из него все поля и методы (extends)
-// в классе есть 3 унаследованных поля из класса Copter
-// в классе есть 5 унаследованных методов из класса Copter (get_battery, get_max_speed, set_battery, set_max_speed, toString)
+// поля родителя приватные, поэтому доступ к ним идёт через геттеры и сеттеры (model - public)
+// также наследуются методы take_off, land, fly, get_battery_consumption, charge_battery, toString
 public class Cinema_copter extends Copter {
     // camera_resolution - разрешение камеры, например "1080p" или "4K"
     // recording - идёт ли сейчас запись
@@ -75,6 +75,31 @@ public class Cinema_copter extends Copter {
         }
         recording = false;
         System.out.println("Запись остановлена");
+    }
+
+    /// Сделать фото
+    public void take_photo(){
+        System.out.println("Фото сделано (" + camera_resolution + ")");
+    }
+
+    /// Полёт дрона для съёмки
+    // На вход принимаем distance (расстояние в метрах)
+    // Выводим как прошёл полёт
+    @Override
+    public void fly(double distance){
+        super.fly(distance);
+        if(recording){
+            System.out.println("Во время полёта шла запись");
+        }
+    }
+
+    /// Расход заряда: во время записи на 30% больше
+    @Override
+    public double get_battery_consumption(){
+        if(recording){
+            return super.get_battery_consumption() * 1.3;
+        }
+        return super.get_battery_consumption();
     }
 
     /// toString для вывода результата
